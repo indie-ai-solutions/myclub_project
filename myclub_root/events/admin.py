@@ -2,7 +2,7 @@ from django.contrib import admin
 from django.contrib.admin import AdminSite
 from django.contrib.auth.models import User, Group
 from django.contrib.auth.admin import GroupAdmin, UserAdmin
-from .models import Event, Venue, MyClubUser # Register models
+from .models import Event, Venue, MyClubUser, Subscriber # Register models
 from events.forms import VenueForm # Import custom form for Venue model
 
 # class EventsAdmin(AdminSite):
@@ -67,6 +67,25 @@ class EventAdmin(admin.ModelAdmin):
         AttendeeInline,
     ] # Display related attendees inline in Event admin
 
+class MyClubUserInline(admin.StackedInline):
+    model = MyClubUser
+    can_delete = False
+    verbose_name = "Address and Phone"
+    verbose_name_plural = "Additional Info"
+
+
+class MyClubUserAdmin(UserAdmin):
+    inlines = (MyClubUserInline,)
+
+
+@admin.register(Subscriber)
+class SubscriberAdmin(admin.ModelAdmin):
+    list_display = ('user', 'member_level')
+    list_filter = ('member_level',)
+
+
+admin.site.unregister(User)
+admin.site.register(User, MyClubUserAdmin)
 # admin.site.register(Venue)
 # admin.site.register(MyClubUser)
 # admin_site.register(User, UserAdmin)

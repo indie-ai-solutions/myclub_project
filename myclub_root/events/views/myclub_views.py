@@ -3,7 +3,10 @@ from django.http import HttpResponseRedirect
 from django.template.response import TemplateResponse
 from django.core.paginator import Paginator
 from django.utils import timezone
-
+from django.views.generic.edit import CreateView
+from django.contrib.auth.forms import UserCreationForm
+from django.contrib.auth.decorators import login_required
+from django.urls import reverse_lazy
 from datetime import date
 import calendar # Import the calendar module
 from calendar import HTMLCalendar # Import the HTMLCalendar class
@@ -87,3 +90,12 @@ def list_subscribers(request):
         'events/subscribers.html',
         {'subscribers': subscribers}
         )
+
+class Register(CreateView):
+    template_name = 'registration/register.html'
+    form_class = UserCreationForm
+    success_url = reverse_lazy('register-success')
+
+    def form_valid(self, form):
+        form.save()
+        return HttpResponseRedirect(self.success_url)

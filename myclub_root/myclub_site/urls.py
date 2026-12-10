@@ -19,6 +19,9 @@ from django.urls import include, path
 from django.contrib.auth import views as auth_views # Import auth_views for password reset views
 from . import contact  # Import the contact module
 # from events.admin import admin_site  # Import the custom admin site
+from django.views.generic.base import TemplateView
+from django.views.generic.base import RedirectView
+from events.views import TemplateViewDemo, Register
 
 admin.site.site_header = 'MyClub Administration'
 admin.site.site_title = 'MyClub Site Admin'
@@ -51,4 +54,11 @@ urlpatterns = [
     # path('contact/', contact.contact, name='contact'),
     path('contact/', contact.ContactUs.as_view(), name='contact'),  # Use the ContactUs class-based view
     path('', include('events.urls')),
+        path(
+        'register/success/',
+        TemplateView.as_view(template_name="registration/success.html"),
+        name ='register-success',
+    ),
+    path('register/', Register.as_view(), name='register'),
+    path('', include('django.contrib.auth.urls')),
 ]

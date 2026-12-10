@@ -147,3 +147,16 @@ input {
 .event-tile-details p {
     margin: 0.25em 0;
 }
+
+form.logout {
+    display: inline;
+}
+form.logout button {
+    background: none;
+    border: none;
+    padding: 0;
+    font: inherit;
+    color: #270c39;
+    text-decoration: underline;
+    cursor: pointer;
+}
