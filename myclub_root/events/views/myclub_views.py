@@ -66,6 +66,7 @@ def all_events(request):
         {'event_list': event_list}
     )
 
+@login_required()
 def add_venue(request):
     submitted = False
     if request.method == 'POST':
@@ -95,7 +96,3 @@ class Register(CreateView):
     template_name = 'registration/register.html'
     form_class = UserCreationForm
     success_url = reverse_lazy('register-success')
-
-    def form_valid(self, form):
-        form.save()
-        return HttpResponseRedirect(self.success_url)

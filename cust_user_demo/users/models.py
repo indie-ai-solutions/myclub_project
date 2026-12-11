@@ -7,7 +7,7 @@ class CustUserManager(BaseUserManager):
     def _create_user(self, email, password, is_staff, is_superuser, **extra_fields):
         if not email:
             raise ValueError('Email address is required')
-        email = self.normalize_email(email)
+        
         user = self.model(
             email=email,
             is_active=True,
@@ -16,7 +16,7 @@ class CustUserManager(BaseUserManager):
             **extra_fields
         )
         user.set_password(password)
-        user.save()
+        user.save(using=self._db)
         return user
 
     def create_user(self, email, password, **extra_fields):
@@ -28,7 +28,7 @@ class CustUserManager(BaseUserManager):
 
 class User(AbstractUser):
     email = models.EmailField(max_length=254, unique=True)
-    username = models.CharField(max_length=150, blank=True, unique=False)
+    username = None
     address = models.CharField(blank=True, max_length=100)
     phone = models.CharField(blank=True, max_length=30)
     volunteer = models.BooleanField(default=False)

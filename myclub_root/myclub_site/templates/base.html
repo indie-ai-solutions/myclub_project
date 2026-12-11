@@ -29,15 +29,17 @@
       </div>
       <div id="topbanner"><img src="{% static 'top_banner.jpg' %}" alt="" /></div>
     </header>
+    {% if user.is_authenticated %}
     <aside id="rightsidebar">
       <nav id="nav">
       <ul>
-        <li><a href="/add_venue/">Add Your Venue</a></li>
-        <li>Menu 2</li>
+        <li><a href="/add_venue/">Add Venue</a></li>
+        <li><a href="/events">Manage Events</a></li>
         <li>Menu 3</li>
       </ul>
       </nav>
     </aside>
+    {% endif %}
     <section id="main">
       {% block content %}
       <p>Placeholder text in base template. Replace with page content.</p>

@@ -10,6 +10,7 @@ from django.views.generic.detail import DetailView
 from django.views.generic.edit import CreateView, UpdateView, DeleteView
 from django.views.generic.dates import ArchiveIndexView, MonthArchiveView
 from django.urls import reverse_lazy
+from django.contrib.auth.mixins import LoginRequiredMixin
 
 from datetime import datetime as dt
 import io
@@ -131,18 +132,21 @@ class DetailViewDemo(DetailView):
     model = Event
     context_object_name = 'event'
 
-class CreateViewDemo(CreateView):
+class CreateViewDemo(LoginRequiredMixin, CreateView):
+    
     model = Event
     fields = ['name', 'event_date', 'description']
     success_url = reverse_lazy('show-events')
 
-class UpdateViewDemo(UpdateView):
+class UpdateViewDemo(LoginRequiredMixin, UpdateView):
+    
     model = Event
     fields = ['name', 'event_date', 'description']
     template_name_suffix = '_update_form'
     success_url = reverse_lazy('show-events')
 
-class DeleteViewDemo(DeleteView):
+class DeleteViewDemo(LoginRequiredMixin, DeleteView):
+    
     model = Event
     context_object_name = 'event'
     success_url = reverse_lazy('show-events')
