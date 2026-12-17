@@ -9,6 +9,7 @@
       {% endblock title %}
     </title>
     <link href="{% static 'main.css' %}" rel="stylesheet" type="text/css">
+    {% block styles %}{% endblock styles%}
   </head>
   <body>
     <div id="wrapper">
@@ -41,6 +42,11 @@
     </aside>
     {% endif %}
     <section id="main">
+      {% if messages %}
+        {% for msg in messages %}
+        <p class="message {{ msg.tags }}">{{ msg }}</p>
+        {% endfor %}
+      {% endif %}
       {% block content %}
       <p>Placeholder text in base template. Replace with page content.</p>
       {% endblock content %}

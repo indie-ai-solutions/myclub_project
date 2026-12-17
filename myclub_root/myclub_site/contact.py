@@ -3,6 +3,7 @@ from django.views.generic.edit import FormView
 from django.shortcuts import render
 from django.http import HttpResponseRedirect
 from django.core.mail import send_mail
+from django.contrib import messages
 
 class ContactForm(forms.Form):
     yourname = forms.CharField(max_length=100, label='Your Name')
@@ -37,20 +38,32 @@ def contact(request):
 class ContactUs(FormView):
     template_name = 'contact/contact.html'
     form_class = ContactForm
-    success_url = '/contact?submitted=True'
+    success_url = '/contact'
 
-    def get(self, request, *args, **kwargs):
-        context = self.get_context_data(**kwargs)
-        if 'submitted' in request.GET:
-            context['submitted'] = request.GET['submitted']
-        return self.render_to_response(context)
+    # def get(self, request, *args, **kwargs):
+    #     context = self.get_context_data(**kwargs)
+    #     if 'submitted' in request.GET:
+    #         context['submitted'] = request.GET['submitted']
+    #     return self.render_to_response(context)
 
     def form_valid(self, form):
         cd = form.cleaned_data
         send_mail(
-                cd['subject'],
-                cd['message'],
-                cd.get('email', 'noreply@example.com'),
-                ['siteowner@example.com'],               
-            )
+            cd['subject'],
+            cd['message'],
+            cd.get('email', 'noreply@example.com'),
+            ['siteowner@example.com'],               
+        )
+
+        messages.success(
+            self.request,
+            'Your message was submitted successfully. Thank you.'
+        )
         return super().form_valid(form)
+
+    def form_invalid(self, form):
+        messages.error(
+            self.request,
+            'You have errors in your submission'
+        )
+        return super().form_invalid(form)

@@ -19,6 +19,9 @@ from reportlab.lib.units import inch
 from reportlab.lib.pagesizes import letter
 import csv # Import the csv module
 from events.models import Venue, MyClubUser, Event
+from events.forms import CommitteeForm
+from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
+from django.forms import formset_factory, modelformset_factory
 
 def gen_text(request):
     response = HttpResponse(content_type='text/plain')
@@ -163,3 +166,44 @@ class MonthArchiveViewDemo(MonthArchiveView):
     context_object_name = 'event_list'
     allow_future = True
     month_format = '%m'
+
+def committee_formset(request):
+    committee_formset = formset_factory(CommitteeForm, extra=3)
+    if request.method == 'POST':
+        formset = committee_formset(request.POST)
+        if formset.is_valid():
+            # process the form
+            pass
+    else:
+        formset = committee_formset()
+    return render(request, 'events/committee.html', {'formset': formset})
+
+def all_events(request):
+    EventsFormSet = modelformset_factory(
+        Event, 
+        fields=('name', 'event_date'),
+        extra=0
+    )
+    qry = Event.events.all().order_by('event_date')
+    pg = Paginator(qry, 4)
+    page = request.GET.get('page')
+    try:
+        event_records = pg.page(page)
+    except PageNotAnInteger:
+        event_records = pg.page(1)
+    except EmptyPage:
+        event_records = pg.page(pg.num_pages)
+    if request.method == 'POST':
+        formset = EventsFormSet(request.POST)
+        if formset.is_valid():
+            formset.save()
+            return_url = '/allevents/'
+            if 'page' in request.GET:
+                return_url += '?page=' + request.GET['page']
+            return HttpResponseRedirect(return_url)
+    else:
+        page_qry = qry.filter(id__in=[event.id for event in event_records])
+        formset = EventsFormSet(queryset=page_qry)
+
+    context = {'event_records': event_records, 'formset': formset}
+    return render(request, 'events/all_events.html', context)
