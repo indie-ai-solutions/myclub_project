@@ -1,5 +1,5 @@
 from django.shortcuts import render
-from django.http import HttpResponse
+from django.http import HttpResponse, HttpResponseRedirect
 from django.http import JsonResponse
 from django.http import FileResponse
 from django.utils import timezone
@@ -11,6 +11,7 @@ from django.views.generic.edit import CreateView, UpdateView, DeleteView
 from django.views.generic.dates import ArchiveIndexView, MonthArchiveView
 from django.urls import reverse_lazy
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.messages.views import SuccessMessageMixin
 
 from datetime import datetime as dt
 import io
@@ -135,24 +136,33 @@ class DetailViewDemo(DetailView):
     model = Event
     context_object_name = 'event'
 
-class CreateViewDemo(LoginRequiredMixin, CreateView):
+class CreateViewDemo(LoginRequiredMixin, SuccessMessageMixin, CreateView):
     
     model = Event
     fields = ['name', 'event_date', 'description']
     success_url = reverse_lazy('show-events')
 
-class UpdateViewDemo(LoginRequiredMixin, UpdateView):
+    def get_success_message(self, cleaned_data):
+        return f"Event '{cleaned_data['name']}' was added."
+
+class UpdateViewDemo(LoginRequiredMixin, SuccessMessageMixin, UpdateView):
     
     model = Event
     fields = ['name', 'event_date', 'description']
     template_name_suffix = '_update_form'
     success_url = reverse_lazy('show-events')
 
-class DeleteViewDemo(LoginRequiredMixin, DeleteView):
+    def get_success_message(self, cleaned_data):
+        return f"Event '{cleaned_data['name']}' was updated."
+
+class DeleteViewDemo(LoginRequiredMixin, SuccessMessageMixin, DeleteView):
     
     model = Event
     context_object_name = 'event'
     success_url = reverse_lazy('show-events')
+
+    def get_success_message(self, cleaned_data):
+        return f"Event '{cleaned_data['name']}' was deleted."
 
 class ArchiveIndexViewDemo(ArchiveIndexView):
     model=Event 
@@ -178,7 +188,7 @@ def committee_formset(request):
         formset = committee_formset()
     return render(request, 'events/committee.html', {'formset': formset})
 
-def all_events(request):
+def quickedit_events(request):
     EventsFormSet = modelformset_factory(
         Event, 
         fields=('name', 'event_date'),

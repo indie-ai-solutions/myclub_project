@@ -29,5 +29,5 @@ urlpatterns = [
     path('events/<int:year>/<int:month>/', MonthArchiveViewDemo.as_view(), name='event-montharchive'), # Use MonthArchiveViewDemo class-based view
     re_path(r'^(?P<year>[0-9]{4})/(?P<month>0?[1-9]|1[0-2])/$', views.index, name='index'), # Use re_path to capture year and month
     path('committee/', views.committee_formset, name='committee'),
-    path('allevents/', views.all_events, name='all-events'),
+    path('allevents/', views.quickedit_events, name='quickedit-events'),
 ]
